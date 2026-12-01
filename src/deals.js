@@ -925,10 +925,12 @@ kbd{border:1px solid var(--bd);border-radius:5px;padding:0 5px;font-size:11px;fo
  .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 /* store skin */
-.app{--bg:#f7f4fc;--sf:#fff;--sf2:#f1eafb;--tx:#1a1030;--mt:#5f5673;--bd:#e6ddf3;--pr:#6b21a8;--pr2:#581c87;--ac:#ff3269;--on:#fff;--ok:#0b8a3d;--hot:#e0331f;--sel:#f3e8ff;--hbg:linear-gradient(120deg,#3b0764,#6b21a8 60%,#86198f);--htx:#fff;--hmt:#e9d5ff;--hib:rgba(255,255,255,.16);--mk:#ff3269;--mkt:#fff;--hsb:#ff3269;--hsbt:#fff}
+.app{--bg:#f7f4fc;--sf:#fff;--sf2:#f1eafb;--tx:#1a1030;--mt:#5f5673;--bd:#e6ddf3;--pr:#6b21a8;--pr2:#581c87;--ac:#ff3269;--on:#fff;--ok:#0b8a3d;--hot:#e0331f;--sel:#f3e8ff;--hbg:linear-gradient(120deg,#3b0764,#6b21a8 60%,#86198f);--htx:#fff;--hmt:#e9d5ff;--hib:rgba(255,255,255,.16);--mk:#ff3269;--mkt:#fff;--hsb:#e0144f;--hsbt:#fff}
 .app.dark{--bg:#120b1d;--sf:#1c1229;--sf2:#261937;--tx:#f4eefc;--mt:#b9acd0;--bd:#3a2a52;--pr:#c084fc;--pr2:#d8b4fe;--ac:#ff3269;--on:#fff;--ok:#4ade80;--hot:#ff8a8a;--sel:#2e1a47;--hbg:linear-gradient(120deg,#2e0652,#4c1d95)}
 header{background:var(--hbg);color:var(--htx);border-bottom:0;box-shadow:0 2px 8px rgba(0,0,0,.14)}header .logo small,header .flag{color:var(--hmt)}header .flag{background:var(--hib)}header .logo .mk{background:var(--mk);color:var(--mkt)}header .ib,header .hb{background:var(--hib);color:var(--htx);border-color:transparent}header .ib:hover,header .hb:hover{background:var(--hib);filter:brightness(1.15)}header .search input{background:#fff;color:#111;border-color:transparent}header .search input:focus{background:#fff;border-color:var(--hsb)}header .sb{background:var(--hsb);color:var(--hsbt)}header .dot{box-shadow:none}
 .card{border-radius:20px;border-color:transparent;background:linear-gradient(180deg,var(--sf),var(--sf2));box-shadow:0 6px 20px rgba(107,33,168,.10)}.logo b{font-weight:900}.btn,.sb{border-radius:14px;font-weight:900}.tabs button{font-weight:900}
+header .search input::placeholder{color:#5f6368;opacity:1}
+.app.dark .dc{color:#0b0f14}
 `;
   root.innerHTML = '<style>' + CSS + '</style><div class="app" id="app"></div>';
   const app = root.getElementById('app');
