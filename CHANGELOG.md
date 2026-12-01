@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Panel has its own Zepto look: deep purple gradient header, pink buttons, bold text, glossy cards. Light and dark themes both updated; features unchanged.
+
 ## v2.0.0 — 2026-11-08
 - Fixed (2026-11-09): scheduled Telegram bot is now wired up — new
   `.github/workflows/telegram-bot.yml` runs `bot-v2/` every 30 minutes
