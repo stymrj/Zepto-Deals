@@ -563,7 +563,7 @@ async function fetchPage(job, page, ctl) {
     if (r.status !== 429 && r.status < 500) break;
     await sleep(2000 * (a + 1));
   }
-  if (!r.ok) { zDiag = { reason: diagnoseEmpty({ status: r.status, items: 0 }), detail: 'HTTP ' + r.status }; return Object.assign([], { more: job.queue.length > 0 }); }
+  if (!r.ok) { zDiag = { reason: diagnoseEmpty({ status: r.status, items: 0 }), detail: 'HTTP ' + r.status }; return Object.assign([], { more: job.queue.length > 0, error: 'HTTP ' + r.status }); }
   const html = await r.text();
   const text = rscText(html);
   // Discover this category's sub-category pages (incl. the 5 staples) and queue them.
@@ -624,11 +624,12 @@ async function fetchPage(job, page, ctl) {
   }
   // Scan details: one row per category for the last scan.
   const scanLog = [];
+  let scanRows = new Map();
   let scanInfo = null;
   async function loggedFetch(job, page, ...rest) {
     const name = String(job && job.name || 'Category');
-    let row = scanLog.find(r => r.name === name);
-    if (!row) scanLog.push(row = { name, pages: 0, items: 0, error: '' });
+    let row = scanRows.get(job);
+    if (!row) { scanLog.push(row = { name, pages: 0, items: 0, error: '' }); scanRows.set(job, row); }
     try {
       const items = await P.fetchPage(job, page, ...rest);
       row.pages = Math.max(row.pages, page); row.items += (items && items.length) || 0;
@@ -659,7 +660,7 @@ async function fetchPage(job, page, ctl) {
     if (typeof captureUI === 'function') { autoScroll(); return; }
     const plan = scanPlan(), jobs = P.jobs(plan.st);
     if (!jobs.length) { toast('Pick at least one category'); return; }
-    scanLog.length = 0; scanInfo = { mode: plan.mode, depth: plan.depth, jobs: jobs.length, started: new Date().toISOString() };
+    scanLog.length = 0; scanRows = new Map(); scanInfo = { mode: plan.mode, depth: plan.depth, jobs: jobs.length, started: new Date().toISOString() };
     S.scanning = true; S.ctl = { stop: false }; S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
     S.products.clear(); S.shown = 60; render();
     const ctl = S.ctl, queue = jobs.slice();
