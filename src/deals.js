@@ -372,20 +372,23 @@ async function fetchBffPage(body) {
   return r.json();
 }
 // BFF category page, paginated via nextPageParams until endOfPage (max 20).
-async function getDealsBff(cat, sub) {
+async function getDealsBff(cat, sub, maxPages) {
   zLocFromEnv();
   let body = { page_type: 'SUBCATEGORY', version: 'v2', latitude: (zCapturedLoc && zCapturedLoc.latitude) || 12.9716, longitude: (zCapturedLoc && zCapturedLoc.longitude) || 77.5946, category_id: cat.categoryId, subcategory_id: sub.subCategoryId, page_size: 20, page_identifier: 'browse_category_product', filter_id: '0', subcategory_intent_id: '0', ads_end_range: 0, ads_start_range: 0, atlas_offset: 0, disable_tabs: true, eta_raining: false, infinite_feed_widget_id: 0, is_continuous_feed: true, last_widget_id: 0, oos_end_range: 0, oos_start_range: 0, page_number: 1 };
   const out = [];
-  for (let page = 1; page <= 20; page++) {
+  let pages = 0;
+  for (let page = 1; page <= Math.min(20, maxPages || 20); page++) {
     if (page > 1) await sleep(500 + Math.random() * 700);
     let data;
     try { data = await fetchBffPage(body); } catch (e) { zLastBffError = String(e && e.message || e); break; }
     const widgets = (data.pageLayout && data.pageLayout.widgets) || [];
+    pages = page;
     out.push(...extractWidgets(widgets, cat.name, sub.title, true));
     const end = data.pageLayout && data.pageLayout.endOfPage, next = data.pageLayout && data.pageLayout.nextPageParams;
     if (end || !next) break;
     body = Object.assign({}, body, next);
   }
+  out.pages = pages;
   return out;
 }
 async function searchBff(query, pageNumber) {
@@ -548,7 +551,7 @@ async function fetchPage(job, page, ctl) {
     job.bffTried = true;
     try {
       await zEnsureSession();
-      const items = await getDealsBff({ name: job.g.name, categoryId: cid }, { title: job.g.name, subCategoryId: scid });
+      const items = await getDealsBff({ name: job.g.name, categoryId: cid }, { title: job.g.name, subCategoryId: scid }, ctl.depth);
       if (items.length) { items.more = false; return items; }
       zDiag = { reason: diagnoseEmpty({ status: /401/.test(zLastBffError) ? 401 : /429/.test(zLastBffError) ? 429 : 0, items: 0, hasSession: zSessionReady }), detail: zLastBffError };
     } catch (e) { /* fall through to RSC */ }
@@ -632,7 +635,7 @@ async function fetchPage(job, page, ctl) {
     if (!row) { scanLog.push(row = { name, pages: 0, items: 0, error: '' }); scanRows.set(job, row); }
     try {
       const items = await P.fetchPage(job, page, ...rest);
-      row.pages = Math.max(row.pages, page); row.items += (items && items.length) || 0;
+      row.pages = Math.max(row.pages, (items && items.pages) || page); row.items += (items && items.length) || 0;
       if (items && items.error) row.error = String(items.error);
       return items;
     } catch (e) { row.error = String((e && e.message) || e); throw e; }
@@ -661,7 +664,7 @@ async function fetchPage(job, page, ctl) {
     const plan = scanPlan(), jobs = P.jobs(plan.st);
     if (!jobs.length) { toast('Pick at least one category'); return; }
     scanLog.length = 0; scanRows = new Map(); scanInfo = { mode: plan.mode, depth: plan.depth, jobs: jobs.length, started: new Date().toISOString() };
-    S.scanning = true; S.ctl = { stop: false }; S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
+    S.scanning = true; S.ctl = { stop: false, depth: plan.depth }; S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
     S.products.clear(); S.shown = 60; render();
     const ctl = S.ctl, queue = jobs.slice();
     const runJob = async job => {
