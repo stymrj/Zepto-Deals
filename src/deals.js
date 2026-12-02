@@ -664,7 +664,7 @@ async function fetchPage(job, page, ctl) {
     const plan = scanPlan(), jobs = P.jobs(plan.st);
     if (!jobs.length) { toast('Pick at least one category'); return; }
     scanLog.length = 0; scanRows = new Map(); scanInfo = { mode: plan.mode, depth: plan.depth, jobs: jobs.length, started: new Date().toISOString() };
-    S.scanning = true; S.ctl = { stop: false, depth: plan.depth }; S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
+    S.scanning = true; S.ctl = { stop: false, depth: plan.mode === 'top' ? plan.depth : 0 }; S.done = 0; S.errors = 0; S.total = jobs.length; S.startedAt = Date.now();
     S.products.clear(); S.shown = 60; render();
     const ctl = S.ctl, queue = jobs.slice();
     const runJob = async job => {
