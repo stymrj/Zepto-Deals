@@ -6,6 +6,7 @@ const PAGES = 'https://satyamraj.in/Zepto-Deals/';
 const LOADER_OK = true;
 const src = path.join(__dirname, 'src/deals.js');
 let code = fs.readFileSync(src, 'utf8');
+const version = code.match(/const BUILD = \{ version: '(\d+\.\d+\.\d+)'/)[1];
 // The stylesheet is a template string, so terser leaves it alone: squeeze its whitespace first.
 code = code.replace(/(const CSS = `)([\s\S]*?)(`;)/, (_, a, css, b) => a + css.replace(/\s*\n\s*/g, '').replace(/\s*([{};,>])\s*/g, '$1').replace(/;}/g, '}') + b);
 try {
@@ -18,17 +19,20 @@ try {
 // Only `%` (decoded by the browser) and `#` (starts a URL fragment) must be escaped in a javascript: URL.
 const toUrl = js => 'javascript:' + js.replace(/%/g, '%25').replace(/#/g, '%23').replace(/\r?\n/g, '%0A');
 const bookmarklet = toUrl('(function(){' + code + '})()');
-// Mobile loader: a few hundred characters that fetch the latest build from GitHub Pages.
-const loader = !LOADER_OK ? bookmarklet : toUrl("(function(){if(window.__ZPT__)return window.__ZPT__.toggle();fetch('" + PAGES + "dist/deals.js?'+Date.now()).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('PriceDrop Hunter could not load: '+e.message+'. Try the full bookmarklet or the userscript.')})})()");
+// Loader: a few hundred characters that fetch the latest build from GitHub Pages. The build itself
+// toggles a panel of the same version and replaces an older one.
+const loader = !LOADER_OK ? bookmarklet : toUrl("(function(){fetch('" + PAGES + "dist/deals.js?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(function(t){(0,eval)(t)}).catch(function(e){alert('PriceDrop Hunter could not load: '+e.message+'. Try the full bookmarklet or the userscript.')})})()");
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'dist/bookmarklet.txt'), bookmarklet);
 fs.writeFileSync(path.join(__dirname, 'dist/loader.txt'), loader);
-fs.writeFileSync(path.join(__dirname, 'dist/deals.js'), code);
+// The release header lets an open panel check a download before running it.
+fs.writeFileSync(path.join(__dirname, 'dist/deals.js'), '/*! Zepto Deals release: ' + version + ' */\n' + code);
+fs.writeFileSync(path.join(__dirname, 'version.json'), JSON.stringify({ version }) + '\n');
 // Tampermonkey/Violentmonkey build: loads quietly, adds a floating launcher button.
 const header = `// ==UserScript==
 // @name         PriceDrop Hunter for Zepto
 // @namespace    zepto-deals
-// @version      2.0.0
+// @version      ${version}
 // @description  Scan every Zepto category and its sub-categories, and see the biggest discounts first.
 // @match        https://www.zepto.com/*
 // @run-at       document-idle
@@ -53,7 +57,7 @@ fs.writeFileSync(path.join(__dirname, 'dist/sorter.js'), sorter);
 const sorterHeader = `// ==UserScript==
 // @name         PriceDrop Hunter — Zepto Sorter
 // @namespace    zepto-sorter
-// @version      2.0.0
+// @version      ${version}
 // @description  Sort the products already on a Zepto page by discount or price.
 // @match        https://www.zepto.com/*
 // @run-at       document-idle

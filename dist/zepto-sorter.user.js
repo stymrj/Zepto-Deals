@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PriceDrop Hunter — Zepto Sorter
 // @namespace    zepto-sorter
-// @version      2.0.0
+// @version      2.2.0
 // @description  Sort the products already on a Zepto page by discount or price.
 // @match        https://www.zepto.com/*
 // @run-at       document-idle
