@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.3.0 — 2026-12-24
+- Fixed: typing a product in the search box now searches Zepto for it. Press Enter or the new Search button. Before, the box only filtered products a scan had already loaded, so it found nothing on a fresh panel.
+- Search results show every discount. The minimum-discount filter comes back when you change it or run a normal scan. If Zepto's search returns nothing, Hunter checks every category for the words instead.
+- The scan dialog's product box runs the same search, and an empty result says why (blocked, no location, no match).
+
 ## Unreleased
 - Panel has its own Zepto look: deep purple gradient header, pink buttons, bold text, glossy cards. Light and dark themes both updated; features unchanged.
 

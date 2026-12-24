@@ -10,7 +10,7 @@ bookmarklet or userscript. Nothing is uploaded and there is no account.
 - Asks which categories to scan, then shows the biggest discounts first —
   top deals overall plus the best of each category in a swipeable row
 - Live search: type a phrase (or several words) and Hunter searches Zepto
-  for it, best discount first
+  for it, at any discount, best discount first. Press Enter or **Search**
 - **Sorter mode:** reorders the products already on the Zepto page itself
   (highest discount, tap again for lowest price). PC dock and mobile FAB
   versions ship standalone as `dist/sorter.js` / `dist/zepto-sorter.user.js`
@@ -79,9 +79,8 @@ Install `dist/zepto-sorter.user.js` for the standalone sorter.
 
 1. Open zepto.com and set your delivery location.
 2. Open Hunter, press **Choose & scan**, pick categories, press Scan.
-3. Use **Sorter mode** to reorder the Zepto page itself, or type in the
-   search box to filter scanned deals — or run a live search from the
-   console with `window.__ZPT__.search('atta')`.
+3. Use **Sorter mode** to reorder the Zepto page itself, or type a product
+   in the search box and press Enter to search Zepto.
 4. Heart a deal to save it; **Add to list** builds a shopping list.
 
 Keyboard shortcuts: `/` search, `S` scan or stop, `Esc` close.
