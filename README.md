@@ -150,8 +150,8 @@ session (401), copy a fresh one.
 - **"No delivery location set".** Choose your delivery location on
   zepto.com first — Zepto shows no products without one.
 - **"No deals in these categories".** Try more categories or lower the
-  minimum discount in the menu.
-- **Still stuck?** Press **Run self-test** in the sidebar: it checks the
+  discount filter above the deals.
+- **Still stuck?** Press **Run self-test** in Tools: it checks the
   parsers on sample data. If it passes, the problem is the live session or
   location, not the code.
 - **Scheduled bot posts nothing / 401 in the Actions log.** The session
