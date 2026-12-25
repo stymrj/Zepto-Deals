@@ -40,6 +40,8 @@ bookmarklet or userscript. Nothing is uploaded and there is no account.
 - **Deeper, parallel scans.** 3 workers scan categories in parallel, with
   de-dupe across pages; a page of already-seen items no longer ends a
   category scan early (that was the blank-results bug).
+- **Auto search.** Runs everyday searches and your own words by itself and
+  ranks the biggest discounts. Presets, discount, price and sort for every scan.
 - **It tells you why 0 results.** The empty screen diagnoses logged-out /
   rate-limited / no delivery location / empty category, and a **Run
   self-test** button checks the parsers on sample data in the tab.
